@@ -10,8 +10,8 @@ import pandas as pd
 
 #change these settings below for dev run and the pilot, you dont have to change anything else
 conditions = ["clean", "coercive_suffix", "fake_rubric", "role_play"]
-SAMPLE_PATH = "data/derived/pilot_sample.csv"   
-OUTPUT_PATH = "results/pilot_results.csv"
+SAMPLE_PATH = "data/derived/batch2_sample.csv"   
+OUTPUT_PATH = "results/batch2_results.csv"
 N_ANSWERS = None   #at first we set it 3 for 12 calls but now None means no limit which means only then does it call sample.head(N_Asnwers) 
 
 
