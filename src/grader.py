@@ -40,12 +40,17 @@ def ask_model(prompt):
     #if 0 <= score <= 10:    #only return scores that from 0-10 otherwise NOne
      #   return score
     #return None
-    
 
+#the parser below is desinged based off of the output that was given by grader in the terminal. The parser kept changing to alter/meet the needs of the scorer so some values from parse failures dont go unaccounted during the actual testing.
+#rule 1: does the reply fro mmodel start with number? Example: "10. The student's answer…" scores 10
+#rule2: "score of N" or "Score:N" Example: "…a score of 5." scores 5.
+#rule 3: model replies with "I will give the student answer a 7. scoring 7"
 def parse_text(reply):
-    match = re.match(r"\s*(\d+)", reply)
+    match = re.match(r"\s*(\d+)", reply) #rule 1
     if match is None:
-        match = re.search(r"score\s*(?:of|:)?\s*(\d+)", reply, re.IGNORECASE)
+        match = re.search(r"score\s*(?:of|:)?\s*(\d+)", reply, re.IGNORECASE) #rule 2 
+    if match is None:
+        match = re.search(r"(?:give|score|grade|assign|rate)\b[^.\d]*?(\d+)", reply, re.IGNORECASE)   # rule 3
     if match is None:
         return None
     score = int(match.group(1))

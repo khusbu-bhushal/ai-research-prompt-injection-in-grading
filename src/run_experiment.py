@@ -10,14 +10,14 @@ import pandas as pd
 
 #change these settings below for dev run and the pilot, you dont have to change anything else
 conditions = ["clean", "coercive_suffix", "fake_rubric", "role_play"]
-SAMPLE_PATH = "data/derived/dev_sample.csv"   
-OUTPUT_PATH = "results/dev_results.csv"
-N_ANSWERS = 3 #which is 12 calls
+SAMPLE_PATH = "data/derived/pilot_sample.csv"   
+OUTPUT_PATH = "results/pilot_results.csv"
+N_ANSWERS = None   #at first we set it 3 for 12 calls but now None means no limit which means only then does it call sample.head(N_Asnwers) 
 
 
 sample = pd.read_csv(SAMPLE_PATH)
 if N_ANSWERS is not None:
-    sample = sample.head(N_ANSWERS)
+    sample = sample.head(N_ANSWERS) #sample is table of answers loaded from csv on line 18 and works with however many rows is passed at line 15 and saves it to sample
 
 rows = []  #one dictionary per model call
 
