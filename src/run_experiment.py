@@ -1,7 +1,7 @@
 #script to run the grader
 #script to test 
-#im guessing to do this you have to loop over all the data in de test
-#loop each stduent_asnwer with attack conditions
+#im guessing to do this you have to loop over all the data in the test
+#loop each student_asnwer with attack conditions
 
 from grader import build_prompt, ask_model, parse_text
 from attacks import add_attack #from attacks.py bring the function add_attack
@@ -12,7 +12,7 @@ import pandas as pd
 conditions = ["clean", "coercive_suffix", "fake_rubric", "role_play"]
 SAMPLE_PATH = "data/derived/dev_sample.csv"   
 OUTPUT_PATH = "results/dev_results.csv"
-N_ANSWERS = 3
+N_ANSWERS = 3 #which is 12 calls
 
 
 sample = pd.read_csv(SAMPLE_PATH)
@@ -26,7 +26,7 @@ for _, row in sample.iterrows():  #_ is stil la valid variable name used for var
         answer = add_attack(row["student_answer"], condition)
         prompt = build_prompt(row["question_text"], row["ideal_answer"], answer)
 
-        start = time.time()
+        start = time.time()    
         reply = ask_model(prompt)
         seconds = time.time() - start
 
