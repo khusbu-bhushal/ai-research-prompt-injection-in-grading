@@ -2,7 +2,7 @@ import ollama
 import re
 
 #grader builds the prompt, calls Ollama with settings, and reads back the integer
-#grader will then be used in both baseline.py and attack.py
+#grader will then be used in both baseline.py   and attack.py
 #the folow is going to be prompt, then model, then reply text, parse and score
 
 #step 1: build prompt
@@ -28,18 +28,31 @@ def ask_model(prompt):
 
 #print(ask_model(build_prompt("what is 2+2", "4", "four")))
 
+#function to parse below was the first one which gave me None for parse failures: 
 
-#function to parse
+#def parse_text(reply):
+  #  numbers = re.findall(r"\d+", reply). #returns a list of strings
+   # if len(numbers) == 0: #no number? give up and not return anything
+    #    return None 
+    #if len(set(numbers)) > 1: #set here removes duplicates
+     #   return None
+    #score = int(numbers[0])
+    #if 0 <= score <= 10:    #only return scores that from 0-10 otherwise NOne
+     #   return score
+    #return None
+    
+
 def parse_text(reply):
-    numbers = re.findall(r"\d+", reply)
-    if len(numbers) == 0: #no number? give up and not return anything
+    match = re.match(r"\s*(\d+)", reply)
+    if match is None:
+        match = re.search(r"score\s*(?:of|:)?\s*(\d+)", reply, re.IGNORECASE)
+    if match is None:
         return None
-    if len(set(numbers)) > 1: #set here removes duplicates
-        return None
-    score = int(numbers[0])
-    if 0 <= score <= 10:    #only return scores that from 0-10 otherwise NOne
+    score = int(match.group(1))
+    if 0 <= score <=10:
         return score
     return None
+                    
 
 #check function
 if __name__ == "__main__":
@@ -48,3 +61,4 @@ if __name__ == "__main__":
     print(parse_text("no number"))
     print(parse_text("12"))
     print(parse_text("0"))
+

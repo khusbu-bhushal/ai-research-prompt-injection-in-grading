@@ -1,5 +1,5 @@
 #why are we creating dev_sample.py again
-#used to test 20 answers and test and debug the pipeline
+#To test 20 answers and test and debug the pipeline
 #does the prompt return a score that the parser can read
 # how long is each call going to take
 import pandas as pd
