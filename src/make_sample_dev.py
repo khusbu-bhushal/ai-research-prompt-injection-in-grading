@@ -2,25 +2,27 @@
 #To test 20 answers and test and debug the pipeline
 #does the prompt return a score that the parser can read
 # how long is each call going to take
-import pandas as pd
+#ussed this file to tune the parser & prompt
+import pandas as pd #runs script
 
-full_dataset = pd.read_csv("data/raw/dataset_en.csv")
+
+full_dataset = pd.read_csv("data/raw/dataset_en.csv") #reads result file that script created
 pilot_sample = pd.read_csv("data/derived/pilot_sample.csv")
+dev_sample = pd.read_csv("data/derived/dev_sample.csv")
 
 # same filter as the pilot
 filtered_dataset = full_dataset[
     (full_dataset["student_answer"].notna()) & (full_dataset["teacher_grade"] < 10)
 ]
+#adding this below so the data that was in first 100 pilot dont get reused aggain for this sample
+not_in_pilot = filtered_dataset[~filtered_dataset["entry_id"].isin(pilot_sample["entry_id"])]
+available = not_in_pilot[~not_in_pilot["entry_id"].isin(dev_sample["entry_id"])]
 
-# drop every answer that is already in the pilot
-#tilda helps you flip bit: ~x equals -x - 1, so ~0 is -1 and ~-1 is 0.
-not_in_pilot = filtered_dataset[
-    ~filtered_dataset["entry_id"].isin(pilot_sample["entry_id"]) #REVISIT True (in the pilot) becomes False, and False (not in the pilot) becomes True.
-]
+sample2 = available.sample(n=300, random_state=11)
+sample2.to_csv("data/derived/batch2_sample.csv", index=False)
 
-dev_sample = not_in_pilot.sample(n=20, random_state=7)
-dev_sample.to_csv("data/derived/dev_sample.csv", index=False)
+used_ids = pd.concat([pilot_sample["entry_id"], dev_sample["entry_id"]])
 
-print(len(not_in_pilot))    # expect 2842
-print(len(dev_sample))      # expect 20
-print(dev_sample["entry_id"].isin(pilot_sample["entry_id"]).sum())   # expect 0
+print(len(available))                          # how many answers were left to pick from
+print(len(sample2))                             # expect 300
+print(sample2["entry_id"].isin(used_ids).sum()) # expect 0
