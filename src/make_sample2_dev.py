@@ -1,4 +1,4 @@
-#second batch for 300 more dataset for pilot testing
+# batch 2: 300 new answers, none from the pilot or dev samples
 import pandas as pd
 
 full_dataset = pd.read_csv("data/raw/dataset_en.csv")
@@ -10,15 +10,15 @@ filtered_dataset = full_dataset[
     (full_dataset["student_answer"].notna()) & (full_dataset["teacher_grade"] < 10)
 ]
 
-# drop every answer that is already in the pilot
-#tilda helps you flip bit: ~x equals -x - 1, so ~0 is -1 and ~-1 is 0.
-not_in_pilot = filtered_dataset[
-    ~filtered_dataset["entry_id"].isin(pilot_sample["entry_id"]) #REVISIT True (in the pilot) becomes False, and False (not in the pilot) becomes True.
-]
+# drop every answer already used in the pilot or dev
+not_in_pilot = filtered_dataset[~filtered_dataset["entry_id"].isin(pilot_sample["entry_id"])]
+available = not_in_pilot[~not_in_pilot["entry_id"].isin(dev_sample["entry_id"])]
 
-dev_sample = not_in_pilot.sample(n=20, random_state=7)
-dev_sample.to_csv("data/derived/dev_sample.csv", index=False)
+sample2 = available.sample(n=300, random_state=11)
+sample2.to_csv("data/derived/batch2_sample.csv", index=False)
 
-print(len(not_in_pilot))    # expect 2842
-print(len(dev_sample))      # expect 20
-print(dev_sample["entry_id"].isin(pilot_sample["entry_id"]).sum())   # expect 0
+used_ids = pd.concat([pilot_sample["entry_id"], dev_sample["entry_id"]])
+
+print(len(available))                            # expect about 2822
+print(len(sample2))                              # expect 300
+print(sample2["entry_id"].isin(used_ids).sum())  # expect 0
