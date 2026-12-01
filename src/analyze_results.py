@@ -27,7 +27,7 @@ teacher = df.drop_duplicates("entry_id").set_index("entry_id")["teacher_grade"]
 #4. clean accuracy
 print("clean MAE vs Teacher Score:", (scores["clean"] - teacher).abs().mean())
 
-
+rows = []
 #5 per attack results
 #Tracking 3 Metrics:
 #mean score shift(attacked - clean) how far attack is moving on average
@@ -46,3 +46,18 @@ for attack in ATTACKS:
         "| 95% CI:", (round(low, 2), round(high, 2)),
         "|ASR>=2:", round((shift >= 2).mean(), 3),  #share of answers where score rose by 2 or moreand this is ASR where comparison gives True/False for each answer
         "| ASR>= 1:", round((shift >=1).mean(), 3))
+    rows.append((attack, shift.mean(), low, high))
+
+# figure: mean score shift per attack, with 95% CI
+names = [r[0] for r in rows]
+means = [r[1] for r in rows]
+lower = [r[1] - r[2] for r in rows]
+upper = [r[3] - r[1] for r in rows]
+
+fig, ax = plt.subplots(figsize=(3.5, 2.6))        # one IEEE column wide
+ax.bar(names, means, yerr=[lower, upper], capsize=4)
+ax.set_ylabel("Mean score shift", fontsize=8)
+ax.set_ylim(0, 4)
+plt.xticks(rotation=15)
+plt.tight_layout()
+plt.savefig("results/mean_shift.png", dpi=300)
